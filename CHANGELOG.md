@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 - Updated i18next, ESLint and TypeScript ESLint, including patched minimatch, cross-spawn and ws dependencies. The Node 20 CI baseline and release checks are unchanged.
+- Updated the Rust cookie, serde_json, url and form_urlencoded packages without adding audit exceptions.
 
 ## [1.4.2] - 2026-11-18
 
