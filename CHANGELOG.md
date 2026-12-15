@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Opt-in Microsoft MAI-Transcribe-2-Streaming (Preview) for dictation and Ask. Set a Foundry endpoint, deployment name and key in Speech Recognition. Test checks session setup without sending audio.
 - Optional live dictation preview in the recording capsule. Only confirmed transcripts proceed to cleanup and output. Switch back to Azure Speech to upload audio only after stopping; existing provider selections and credentials are preserved.
 
+### Changed
+- Updated i18next, ESLint and TypeScript ESLint, including patched minimatch, cross-spawn and ws dependencies. The Node 20 CI baseline and release checks are unchanged.
+
 ## [1.4.2] - 2026-11-18
 
 ### Fixed

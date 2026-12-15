@@ -187,6 +187,8 @@ If a pushed main commit has no registered CI/CodeQL/Typos runs, verify the remot
 
 ### Verification
 
+On Windows, stop the worktree's running `tauri dev` and Vite processes before `npm ci`. A running Vite instance can lock the native Lightning CSS binary and leave a partially removed `node_modules` after `EPERM`. Run a fresh `npm ci` after releasing the lock.
+
 ```powershell
 npm run build
 npm run lint
