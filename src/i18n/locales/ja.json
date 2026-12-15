@@ -284,6 +284,9 @@
   "settings": {
     "recordingSounds": "録音通知音",
     "recordingSoundsHint": "録音開始・終了時に短い音を再生します。初期設定はオン。ネット接続や有料サービスは不要です。",
+    "maiEndpoint": "Foundry リソースのエンドポイント",
+    "maiHint": "録音中に音声を MAI-Transcribe-2-Streaming デプロイに送信します。テストでは音声を送らずにセッションを確認します。",
+    "maiPreview": "録音カプセルにリアルタイムでテキストを表示",
     "azureSpeechEndpoint": "Azure Speech エンドポイント",
     "azureSpeechHint": "高速文字起こし対応リージョンの Speech リソースの HTTPS エンドポイントとキーを指定します。録音停止後に文字起こしします。テストでは短い無音を送信します。",
     "azureDeploymentName": "Azure デプロイ名",
@@ -900,6 +903,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (Preview)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "Aliyun Qwen3 リアルタイム ASR",
       "volcengineDoubao": "Volcengine Doubao リアルタイム ASR",

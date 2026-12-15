@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { abortRecording } from '../../lib/tauri'
+import { useAppStore } from '../../stores/appStore'
 import { Waveform } from './Waveform'
 import { DurationTimer } from './DurationTimer'
 import { TranslateTargetChip } from './TranslateTargetChip'
@@ -9,6 +10,11 @@ import { TranslateTargetChip } from './TranslateTargetChip'
 export function CapsuleRecording() {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
+  const preview = useAppStore((s) =>
+    s.config.stt_provider === 'mai-streaming' && s.config.stt_mai_live_preview
+      ? s.partialTranscript
+      : '',
+  )
 
   const handleCancel = async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -32,7 +38,15 @@ export function CapsuleRecording() {
         transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
       />
       <div className="flex min-w-0 flex-1 items-center justify-center">
-        <Waveform />
+        {preview ? (
+          <div className="flex min-w-0 flex-1 justify-end overflow-hidden">
+            <span className="shrink-0 whitespace-nowrap text-[12px] text-white" dir="auto">
+              {preview}
+            </span>
+          </div>
+        ) : (
+          <Waveform />
+        )}
       </div>
       <TranslateTargetChip />
       <DurationTimer />

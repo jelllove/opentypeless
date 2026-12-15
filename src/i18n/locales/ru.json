@@ -284,6 +284,9 @@
   "settings": {
     "recordingSounds": "Звуки записи",
     "recordingSoundsHint": "Короткий звук при начале и остановке. Включён по умолчанию, без сети и платных сервисов.",
+    "maiEndpoint": "Конечная точка ресурса Foundry",
+    "maiHint": "Во время записи звук передаётся в развёртывание MAI-Transcribe-2-Streaming. Тест проверяет сеанс без отправки звука.",
+    "maiPreview": "Показывать текст в капсуле записи в реальном времени",
     "azureSpeechEndpoint": "Конечная точка Azure Speech",
     "azureSpeechHint": "Укажите HTTPS-адрес и ключ ресурса Speech в регионе с быстрой транскрипцией. Текст создаётся после остановки записи. Проверка отправляет короткий образец тишины.",
     "azureDeploymentName": "Имя развёртывания Azure",
@@ -899,6 +902,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (Preview)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "Aliyun Qwen3 ASR в реальном времени",
       "volcengineDoubao": "Volcengine Doubao ASR в реальном времени",

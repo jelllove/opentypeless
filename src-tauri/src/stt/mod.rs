@@ -6,6 +6,7 @@ pub mod capabilities;
 pub mod cloud;
 pub mod config;
 pub mod deepgram;
+pub mod mai_streaming;
 pub mod managed_audio;
 pub mod volcengine;
 pub mod whisper_compat;
@@ -23,6 +24,7 @@ pub struct SttConfig {
     pub language: Option<String>,
     pub smart_format: bool,
     pub sample_rate: u32,
+    /// Provider-specific resource identifier (Volcengine resource or Foundry deployment).
     pub resource_id: Option<String>,
     pub operation_id: Option<String>,
     pub managed_audio: Option<managed_audio::ManagedAudioEncodingConfig>,
@@ -43,6 +45,40 @@ impl Default for SttConfig {
             managed_audio: None,
             provider_region: None,
             provider_endpoint: None,
+        }
+    }
+}
+
+impl SttConfig {
+    pub fn from_app(
+        config: &crate::storage::AppConfig,
+        api_key: String,
+        operation_id: String,
+    ) -> Self {
+        let (provider_endpoint, resource_id) = match config.stt_provider.as_str() {
+            azure_speech::PROVIDER => (Some(config.stt_azure_endpoint.clone()), None),
+            mai_streaming::PROVIDER => (
+                Some(config.stt_mai_endpoint.clone()),
+                Some(config.stt_mai_deployment.clone()),
+            ),
+            volcengine::VOLCENGINE_DOUBAO_PROVIDER => {
+                (None, Some(config.stt_volcengine_resource_id.clone()))
+            }
+            _ => (None, None),
+        };
+        Self {
+            api_key,
+            language: (config.stt_language != "multi").then(|| config.stt_language.clone()),
+            resource_id,
+            operation_id: Some(operation_id),
+            managed_audio: capabilities::managed_audio_encoding_config(
+                config,
+                chrono::Utc::now().timestamp(),
+            ),
+            provider_region: (config.stt_provider == aliyun_qwen3_asr::ALIYUN_QWEN3_ASR_PROVIDER)
+                .then(|| config.stt_aliyun_qwen_region.clone()),
+            provider_endpoint,
+            ..Self::default()
         }
     }
 }
@@ -91,6 +127,7 @@ pub fn create_provider(
         azure_speech::PROVIDER => Ok(Box::new(azure_speech::AzureSpeechProvider::with_client(
             client.unwrap_or_default(),
         ))),
+        mai_streaming::PROVIDER => Ok(Box::new(mai_streaming::MaiStreamingProvider::default())),
         "assemblyai" => Ok(Box::new(assemblyai::AssemblyAiProvider::new())),
         "deepgram" => Ok(Box::new(deepgram::DeepgramProvider::new())),
         aliyun_qwen3_asr::ALIYUN_QWEN3_ASR_PROVIDER => {

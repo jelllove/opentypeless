@@ -285,6 +285,9 @@
   "settings": {
     "recordingSounds": "Recording sounds",
     "recordingSoundsHint": "Play a short chime when recording starts and stops. Default on; no network or paid service.",
+    "maiEndpoint": "Foundry resource endpoint",
+    "maiHint": "Audio streams to your MAI-Transcribe-2-Streaming deployment as you speak. Test checks the session without sending audio.",
+    "maiPreview": "Show live text in the recording capsule",
     "azureSpeechEndpoint": "Azure Speech endpoint",
     "azureSpeechHint": "Use your Speech resource HTTPS endpoint and its key in a fast-transcription-supported region. Audio is transcribed after recording stops. Test sends a short silent sample.",
     "azureDeploymentName": "Azure deployment name",
@@ -900,6 +903,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (Preview)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "Aliyun Qwen3 Realtime ASR",
       "volcengineDoubao": "Volcengine Doubao Realtime ASR",

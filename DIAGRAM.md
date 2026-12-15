@@ -9,7 +9,12 @@ flowchart LR
     Capture --> Meter[Live microphone loudness envelope]
     Capture --> Stop[Second press stops recording]
     Stop --> EndCue[Closing chime after input closes]
-    Stop --> Speech[Azure Speech fast transcription]
+    Stop -->|Azure Speech selected| Speech[Azure Speech fast transcription]
+    Capture -->|MAI selected| Stream[Foundry realtime audio stream]
+    Stream -->|Optional| Preview[Revisable capsule preview]
+    Stream --> Commit[Commit on stop]
+    Stop -->|MAI selected| Commit
+    Commit -->|Completed transcript only| Raw
     Speech --> Raw[Display transcript]
     Speech -->|HTTP failure| Diagnostic[Sanitized status and service details]
     Diagnostic --> ErrorPanel[Persistent error panel with copy and dismiss]

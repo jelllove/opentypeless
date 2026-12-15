@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-15
+
+### Added
+- Opt-in Microsoft MAI-Transcribe-2-Streaming (Preview) for dictation and Ask. Set a Foundry endpoint, deployment name and key in Speech Recognition. Test checks session setup without sending audio.
+- Optional live dictation preview in the recording capsule. Only confirmed transcripts proceed to cleanup and output. Switch back to Azure Speech to upload audio only after stopping; existing provider selections and credentials are preserved.
+
 ## [1.4.2] - 2026-11-18
 
 ### Fixed

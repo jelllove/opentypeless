@@ -284,6 +284,9 @@
   "settings": {
     "recordingSounds": "Aufnahmetöne",
     "recordingSoundsHint": "Kurzer Ton bei Aufnahmebeginn und -ende. Standardmäßig an; kein Netzwerk nötig.",
+    "maiEndpoint": "Foundry-Ressourcenendpunkt",
+    "maiHint": "Audio wird während der Aufnahme an die MAI-Transcribe-2-Streaming-Bereitstellung gesendet. Der Test prüft die Sitzung ohne Audio.",
+    "maiPreview": "Live-Text in der Aufnahmekapsel anzeigen",
     "azureSpeechEndpoint": "Azure Speech-Endpunkt",
     "azureSpeechHint": "HTTPS-Endpunkt und Schlüssel der Speech-Ressource in einer Region mit schneller Transkription verwenden. Die Transkription erfolgt nach Aufnahmeende. Der Test sendet eine kurze stille Aufnahme.",
     "azureDeploymentName": "Azure-Bereitstellungsname",
@@ -899,6 +902,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (Preview)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "Aliyun Qwen3 Echtzeit-ASR",
       "volcengineDoubao": "Volcengine Doubao Echtzeit-ASR",

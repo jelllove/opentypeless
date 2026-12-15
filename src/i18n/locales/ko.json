@@ -284,6 +284,9 @@
   "settings": {
     "recordingSounds": "녹음 알림음",
     "recordingSoundsHint": "녹음 시작과 종료 시 짧은 소리를 재생합니다. 기본 켜짐, 네트워크나 유료 서비스 불필요.",
+    "maiEndpoint": "Foundry 리소스 엔드포인트",
+    "maiHint": "녹음 중 오디오를 MAI-Transcribe-2-Streaming 배포로 전송합니다. 테스트는 오디오를 보내지 않고 세션만 확인합니다.",
+    "maiPreview": "녹음 캡슐에 실시간 텍스트 표시",
     "azureSpeechEndpoint": "Azure Speech 엔드포인트",
     "azureSpeechHint": "빠른 전사를 지원하는 지역의 Speech 리소스 HTTPS 엔드포인트와 키를 입력하세요. 녹음을 중지한 후 전사합니다. 테스트는 짧은 무음 샘플을 전송합니다.",
     "azureDeploymentName": "Azure 배포 이름",
@@ -899,6 +902,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (Preview)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "Aliyun Qwen3 실시간 ASR",
       "volcengineDoubao": "Volcengine Doubao 실시간 ASR",

@@ -91,6 +91,21 @@ describe('Capsule flow states', () => {
     expect(screen.getByText('capsule.preparing')).toBeInTheDocument()
   })
 
+  it.each([
+    ['mai-streaming', true, true],
+    ['mai-streaming', false, false],
+    ['azure-speech', true, false],
+  ] as const)(
+    'shows recording text only for MAI with preview enabled (%s, %s)',
+    (provider, enabled, visible) => {
+      useAppStore.setState({ pipelineState: 'recording', partialTranscript: '你好 Azure' })
+      useAppStore.getState().updateConfig({ stt_provider: provider, stt_mai_live_preview: enabled })
+      render(<Capsule />)
+      expect(Boolean(screen.queryByText('你好 Azure'))).toBe(visible)
+      expect(screen.getByRole('button', { name: 'capsule.cancelRecording' })).toBeInTheDocument()
+    },
+  )
+
   it('renders transcribing state with partial transcript when available', () => {
     useAppStore.setState({
       pipelineState: 'transcribing',

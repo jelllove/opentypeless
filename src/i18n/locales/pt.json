@@ -284,6 +284,9 @@
   "settings": {
     "recordingSounds": "Sons de gravação",
     "recordingSoundsHint": "Som curto ao iniciar e parar. Ativado por padrão, sem rede nem serviço pago.",
+    "maiEndpoint": "Ponto de extremidade do recurso Foundry",
+    "maiHint": "O áudio é transmitido para a implantação do MAI-Transcribe-2-Streaming enquanto você fala. O teste verifica a sessão sem enviar áudio.",
+    "maiPreview": "Mostrar texto em tempo real na cápsula de gravação",
     "azureSpeechEndpoint": "Endpoint do Azure Speech",
     "azureSpeechHint": "Use o endpoint HTTPS e a chave do recurso Speech em uma região com transcrição rápida. O áudio é transcrito ao parar a gravação. O teste envia uma breve amostra silenciosa.",
     "azureDeploymentName": "Nome da implantação Azure",
@@ -899,6 +902,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (Preview)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "Aliyun Qwen3 ASR em tempo real",
       "volcengineDoubao": "Volcengine Doubao ASR em tempo real",

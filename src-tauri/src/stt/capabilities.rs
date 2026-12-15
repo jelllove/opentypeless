@@ -197,7 +197,11 @@ fn static_provider_capability(provider_id: &str) -> SttRecordingCapability {
             RecordingLimitSource::UnknownUpstream,
             "recordingLimits.reasons.unknownUpstream",
         ),
-        "deepgram" | "assemblyai" | "volcengine-doubao" | "aliyun-qwen3-asr" => capability(
+        "deepgram"
+        | "assemblyai"
+        | "volcengine-doubao"
+        | "aliyun-qwen3-asr"
+        | super::mai_streaming::PROVIDER => capability(
             provider_id,
             SttTransport::Streaming,
             600,
@@ -463,6 +467,13 @@ mod tests {
             ),
             (
                 "volcengine-doubao",
+                SttTransport::Streaming,
+                600,
+                3600,
+                RecordingLimitSource::ProductSafety,
+            ),
+            (
+                "mai-streaming",
                 SttTransport::Streaming,
                 600,
                 3600,

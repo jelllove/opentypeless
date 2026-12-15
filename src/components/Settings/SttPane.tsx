@@ -20,6 +20,7 @@ import {
   type ResolvedSttRecordingLimit,
   type SttProviderDiagnostics,
 } from '../../lib/tauri'
+import { MaiFields } from './MaiFields'
 import { FormField } from './shared/FormField'
 import { CheckCircle2, XCircle, Loader2, Crown } from 'lucide-react'
 
@@ -53,6 +54,7 @@ export function SttPane() {
   const [recordingLimit, setRecordingLimit] = useState<ResolvedSttRecordingLimit | null>(null)
   const [customDurationEntryRequested, setCustomDurationEntryRequested] = useState(false)
 
+  const isMai = config.stt_provider === 'mai-streaming'
   const isAzureSpeech = config.stt_provider === 'azure-speech'
   const isCloud = config.stt_provider === 'cloud'
   const isAppleSpeech = config.stt_provider === APPLE_SPEECH_PROVIDER
@@ -64,6 +66,7 @@ export function SttPane() {
   const volcengineResourceId =
     config.stt_volcengine_resource_id || VOLCENGINE_STT_RESOURCES[0].value
   const credentialSaveRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const credentialEdited = useRef(false)
   const [apiKeyDraft, setApiKeyDraft] = useState(legacyApiKey)
   const [sttDiagnostics, setSttDiagnostics] = useState<SttProviderDiagnostics | null>(null)
   const supportsAppleSpeech = platformCapabilities
@@ -76,11 +79,17 @@ export function SttPane() {
   const appleSpeechUnavailable = sttDiagnostics?.ready === false
   const canTest = isAppleSpeech
     ? appleSpeechReady
-    : isAzureSpeech
-      ? Boolean(apiKeyDraft.trim() && config.stt_azure_endpoint?.trim())
-      : isCustomWhisper
-        ? Boolean(config.stt_custom_base_url.trim() && config.stt_custom_model.trim())
-        : Boolean(apiKeyDraft)
+    : isMai
+      ? Boolean(
+          apiKeyDraft.trim() &&
+          config.stt_mai_endpoint?.trim() &&
+          config.stt_mai_deployment?.trim(),
+        )
+      : isAzureSpeech
+        ? Boolean(apiKeyDraft.trim() && config.stt_azure_endpoint?.trim())
+        : isCustomWhisper
+          ? Boolean(config.stt_custom_base_url.trim() && config.stt_custom_model.trim())
+          : Boolean(apiKeyDraft)
   const goUpgrade = () => {
     window.location.hash = '#/upgrade'
   }
@@ -93,11 +102,12 @@ export function SttPane() {
     }
 
     let cancelled = false
+    credentialEdited.current = false
     setApiKeyDraft(legacyApiKey)
     setCredentialErrorMessage(null)
     readCredential('stt', credentialProvider)
       .then((secret) => {
-        if (!cancelled) setApiKeyDraft(secret ?? legacyApiKey)
+        if (!cancelled && !credentialEdited.current) setApiKeyDraft(secret ?? legacyApiKey)
       })
       .catch((error) => console.error('[credentials] failed to read STT credential', error))
 
@@ -193,13 +203,34 @@ export function SttPane() {
     [credentialProvider, isAppleSpeech, isCloud],
   )
 
+  // A previous provider's handshake can finish after switching or editing its settings.
+  const testRevision = useRef(0)
+  const resetTest = () => {
+    testRevision.current++
+    setSttTestStatus('idle')
+    setSttLatencyMs(null)
+    setTestErrorMessage(null)
+  }
+
   const handleTest = async () => {
+    const revision = ++testRevision.current
     setSttTestStatus('testing')
     setSttLatencyMs(null)
     setTestErrorMessage(null)
     try {
       let ms: number
-      if (isAzureSpeech) {
+      if (isMai) {
+        ms = await benchSttConnection(
+          apiKeyDraft,
+          config.stt_provider,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          config.stt_mai_endpoint,
+          config.stt_mai_deployment,
+        )
+      } else if (isAzureSpeech) {
         ms = await benchSttConnection(
           apiKeyDraft,
           config.stt_provider,
@@ -236,10 +267,11 @@ export function SttPane() {
       } else {
         ms = await benchSttConnection(apiKeyDraft, config.stt_provider)
       }
-      console.log('[STT Test] Received latency:', ms, 'type:', typeof ms)
+      if (revision !== testRevision.current) return
       setSttLatencyMs(ms)
       setSttTestStatus('success')
     } catch (err) {
+      if (revision !== testRevision.current) return
       console.error('[STT Test] Error:', err)
       setTestErrorMessage(err instanceof Error ? err.message : typeof err === 'string' ? err : null)
       setSttTestStatus('error')
@@ -340,6 +372,7 @@ export function SttPane() {
             const provider = e.target.value as typeof config.stt_provider
             updateConfig({
               stt_provider: provider,
+              ...(config.stt_api_key ? { stt_api_key: '' } : {}),
               ...(provider === CUSTOM_WHISPER_PROVIDER
                 ? {
                     stt_custom_preset: config.stt_custom_preset || CUSTOM_STT_DEFAULTS.preset,
@@ -352,9 +385,7 @@ export function SttPane() {
                     }
                   : {}),
             })
-            setSttTestStatus('idle')
-            setSttLatencyMs(null)
-            setTestErrorMessage(null)
+            resetTest()
           }}
           className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
         >
@@ -442,6 +473,19 @@ export function SttPane() {
         </FormField>
       ) : (
         <>
+          {isMai && (
+            <>
+              <MaiFields onChange={resetTest} />
+              <label className="flex items-center gap-2 text-[13px] text-text-primary">
+                <input
+                  type="checkbox"
+                  checked={config.stt_mai_live_preview}
+                  onChange={(e) => updateConfig({ stt_mai_live_preview: e.target.checked })}
+                />
+                {t('settings.maiPreview')}
+              </label>
+            </>
+          )}
           {isAzureSpeech && (
             <FormField label={t('settings.azureSpeechEndpoint')}>
               <input
@@ -449,9 +493,7 @@ export function SttPane() {
                 value={config.stt_azure_endpoint ?? ''}
                 onChange={(e) => {
                   updateConfig({ stt_azure_endpoint: e.target.value })
-                  setSttTestStatus('idle')
-                  setSttLatencyMs(null)
-                  setTestErrorMessage(null)
+                  resetTest()
                 }}
                 placeholder="https://your-resource.cognitiveservices.azure.com"
                 className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
@@ -479,9 +521,7 @@ export function SttPane() {
                           }
                         : {}),
                     })
-                    setSttTestStatus('idle')
-                    setSttLatencyMs(null)
-                    setTestErrorMessage(null)
+                    resetTest()
                   }}
                   className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
                 >
@@ -498,9 +538,7 @@ export function SttPane() {
                   value={config.stt_custom_base_url}
                   onChange={(e) => {
                     updateConfig({ stt_custom_base_url: e.target.value })
-                    setSttTestStatus('idle')
-                    setSttLatencyMs(null)
-                    setTestErrorMessage(null)
+                    resetTest()
                   }}
                   placeholder={t('settings.customSttBaseUrlPlaceholder')}
                   className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
@@ -512,9 +550,7 @@ export function SttPane() {
                   value={config.stt_custom_model}
                   onChange={(e) => {
                     updateConfig({ stt_custom_model: e.target.value })
-                    setSttTestStatus('idle')
-                    setSttLatencyMs(null)
-                    setTestErrorMessage(null)
+                    resetTest()
                   }}
                   placeholder={t('settings.customSttModelPlaceholder')}
                   className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
@@ -559,9 +595,7 @@ export function SttPane() {
                 value={volcengineResourceId}
                 onChange={(e) => {
                   updateConfig({ stt_volcengine_resource_id: e.target.value })
-                  setSttTestStatus('idle')
-                  setSttLatencyMs(null)
-                  setTestErrorMessage(null)
+                  resetTest()
                   setCredentialErrorMessage(null)
                 }}
                 className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
@@ -584,9 +618,7 @@ export function SttPane() {
                   updateConfig({
                     stt_aliyun_qwen_region: e.target.value as typeof config.stt_aliyun_qwen_region,
                   })
-                  setSttTestStatus('idle')
-                  setSttLatencyMs(null)
-                  setTestErrorMessage(null)
+                  resetTest()
                   setCredentialErrorMessage(null)
                 }}
                 className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
@@ -608,13 +640,14 @@ export function SttPane() {
                 type="password"
                 value={apiKeyDraft}
                 onChange={(e) => {
+                  credentialEdited.current = true
                   setApiKeyDraft(e.target.value)
                   persistSttCredential(e.target.value)
-                  setSttTestStatus('idle')
-                  setSttLatencyMs(null)
-                  setTestErrorMessage(null)
+                  resetTest()
                 }}
-                onBlur={() => persistSttCredential(apiKeyDraft, 0)}
+                onBlur={() => {
+                  if (credentialEdited.current) persistSttCredential(apiKeyDraft, 0)
+                }}
                 placeholder={t('settings.enterApiKey')}
                 className="flex-1 px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
               />

@@ -46,6 +46,10 @@
   <strong>Dictate anywhere</strong> · <strong>Rewrite selected text</strong> · <strong>Ask one-shot voice questions</strong> · <strong>Bring your own keys or use managed cloud words</strong>
 </p>
 
+## What's New in This Fork (v1.5.0)
+
+- [MAI streaming](PLAYBOOK.md#mai-streaming) transcribes as you speak, with optional live dictation text in the capsule. Choose it in Speech Recognition or keep using Azure Speech. No automatic provider switch.
+
 ## What's New in This Fork (v1.4.2)
 
 - Native recording-capsule wake-up and state recovery prevent a hidden/stale overlay from silently missing recording transitions. Pending errors and results survive overlay recovery without restarting recording or taking input focus.
@@ -206,7 +210,7 @@ Most desktop dictation tools stop at transcription. OpenTypeless adds the AI rew
 | AI rewriting      | App-aware writing, local per-app style mappings, polish styles, streaming polish, selected-text context, and custom instructions             |
 | Ask Anything      | One-shot voice question flow: record in the capsule, think, then show a small answer note with copy support                                 |
 | Voice actions     | Deterministic English, Simplified Chinese, and Traditional Chinese routing for editing, translation, Ask, and supported actions              |
-| STT providers     | Azure Speech fast transcription, Cloud STT, Apple Speech on macOS, Deepgram, AssemblyAI, GLM-ASR, OpenAI Whisper, Groq Whisper, SiliconFlow, Volcengine Doubao, custom endpoints |
+| STT providers     | Microsoft MAI-Transcribe-2-Streaming (Preview), Azure Speech fast transcription, Cloud STT, Apple Speech on macOS, Deepgram, AssemblyAI, GLM-ASR, OpenAI Whisper, Groq Whisper, SiliconFlow, Volcengine Doubao, custom endpoints |
 | LLM providers     | Azure OpenAI GPT deployments, Microsoft Foundry Chat Completions / Responses deployments, Cloud LLM, OpenAI, DeepSeek, Claude, Google Gemini, Groq, Qwen, Moonshot, Ollama, and more |
 | Output            | Keyboard simulation, clipboard paste/copy-only, Windows SendInput, clipboard restore, copy-ready capsule when input is unavailable, and output-failure diagnostics                       |
 | Language          | Auto-detect speech, dedicated translation shortcut, switchable target languages, and 20+ translation targets                                |
@@ -368,6 +372,7 @@ Short **start/stop chimes** are enabled by default. Turn them off in General →
 
 - **Windows recording:** new installations use **Right Alt** in toggle mode: press once to record, then again to stop. Existing explicit shortcuts are preserved. For an existing installation, select **Right Alt** in General → Shortcuts and **Toggle on/off** in Dictation mode, then save. The selection survives restart.
 - **Azure Speech:** in Speech Recognition, choose **Azure Speech**, enter the Speech resource HTTPS endpoint and its API key, and select automatic detection or a recognition language. Audio is sent directly to Azure after recording stops. The resource region must support fast transcription.
+- **Microsoft MAI-Transcribe-2-Streaming (Preview):** choose it in Speech Recognition, enter the Foundry resource HTTPS root, deployment name and key, then **Test** and **Save**. Audio streams while recording; optionally preview live dictation in the capsule. Stop to insert the confirmed result after any configured cleanup. Switch back to Azure Speech and save to resume upload-on-stop without reconfiguring it. See [MAI setup](PLAYBOOK.md#mai-streaming).
 - **Azure text cleanup:** in AI Polish, choose **Azure OpenAI (GPT)** or **Azure / Microsoft Foundry**, enter the resource endpoint or complete Chat Completions / Responses URL, resource key, and **deployment name**. `/openai/responses?api-version=...` selects Responses automatically and preserves the version; Responses does not store a server-side session. Model listing is optional; a catalog model name is not necessarily a deployment name.
 - **Gemini:** the existing Google Gemini option remains available. Foundry routing only works if an actual compatible Gemini deployment is available; this app does not provision deployments or guarantee catalog availability.
 

@@ -285,6 +285,9 @@
   "settings": {
     "recordingSounds": "录音提示音",
     "recordingSoundsHint": "录音开始和结束时播放短提示音，默认开启，无需网络或付费服务。",
+    "maiEndpoint": "Foundry 资源终结点",
+    "maiHint": "录音时音频会实时发送到 MAI-Transcribe-2-Streaming 部署。测试仅验证会话，不发送音频。",
+    "maiPreview": "在录音胶囊中实时预览文字",
     "azureSpeechEndpoint": "Azure Speech 终结点",
     "azureSpeechHint": "填写支持快速转录区域中的 Speech 资源 HTTPS 终结点及对应密钥。停止录音后转成文字；测试会发送一小段静音。",
     "azureDeploymentName": "Azure 模型部署名称",
@@ -900,6 +903,7 @@
     "stt": {
       "deepgram": "Deepgram Nova-3",
       "assemblyai": "AssemblyAI",
+      "maiStreaming": "Microsoft MAI-Transcribe-2-Streaming (预览版)",
       "azureSpeech": "Azure Speech",
       "aliyunQwen3Asr": "阿里云 Qwen3 实时语音识别",
       "volcengineDoubao": "火山引擎豆包实时语音识别",

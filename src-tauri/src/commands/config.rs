@@ -13,6 +13,15 @@ use tauri::{Emitter, Manager, Window};
 
 fn config_patch_between(previous: &storage::AppConfig, next: &storage::AppConfig) -> Value {
     let mut patch = Map::new();
+    if previous.stt_provider != next.stt_provider {
+        patch.insert("stt_provider".into(), json!(next.stt_provider));
+    }
+    if previous.stt_mai_live_preview != next.stt_mai_live_preview {
+        patch.insert(
+            "stt_mai_live_preview".into(),
+            json!(next.stt_mai_live_preview),
+        );
+    }
     if previous.capsule_auto_hide != next.capsule_auto_hide {
         patch.insert(
             "capsule_auto_hide".to_string(),
@@ -163,6 +172,8 @@ fn provider_connection_config_changed(
 ) -> bool {
     previous.stt_provider != next.stt_provider
         || previous.stt_azure_endpoint != next.stt_azure_endpoint
+        || previous.stt_mai_endpoint != next.stt_mai_endpoint
+        || previous.stt_mai_deployment != next.stt_mai_deployment
         || previous.stt_custom_base_url != next.stt_custom_base_url
         || previous.llm_provider != next.llm_provider
         || previous.llm_base_url != next.llm_base_url
@@ -511,6 +522,22 @@ mod tests {
 
         assert_eq!(*vault.token.lock().unwrap(), None);
         assert!(state.0.lock().unwrap_or_else(|e| e.into_inner()).is_empty());
+    }
+
+    #[test]
+    fn capsule_receives_mai_preview_changes_without_connection_details() {
+        let previous = storage::AppConfig::default();
+        let next = storage::AppConfig {
+            stt_provider: "mai-streaming".into(),
+            stt_mai_endpoint: "https://example.services.ai.azure.com".into(),
+            stt_mai_deployment: "dictation".into(),
+            stt_mai_live_preview: false,
+            ..previous.clone()
+        };
+        assert_eq!(
+            config_patch_between(&previous, &next),
+            json!({"stt_provider": "mai-streaming", "stt_mai_live_preview": false})
+        );
     }
 
     #[test]

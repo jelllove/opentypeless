@@ -225,6 +225,57 @@ describe('SttPane', () => {
   })
 
   describe('Provider selection', () => {
+    it('switches between Speech and MAI with separate endpoints, keys and a live preview toggle', async () => {
+      const endpoint = 'https://dictation.services.ai.azure.com'
+      Object.assign(mockAppStore.config, {
+        stt_provider: 'azure-speech',
+        stt_azure_endpoint: 'https://speech.cognitiveservices.azure.com',
+        stt_mai_endpoint: endpoint,
+        stt_mai_deployment: '',
+        stt_mai_live_preview: true,
+      })
+      vi.mocked(tauri.readCredential).mockImplementation(async (_, provider) => `${provider}-key`)
+      vi.mocked(tauri.benchSttConnection).mockResolvedValue(80)
+      const { rerender } = render(<SttPane />)
+      const select = screen.getAllByRole('combobox')[0]
+      await screen.findByDisplayValue('azure-speech-key')
+      fireEvent.change(select, { target: { value: 'mai-streaming' } })
+      expect(mockAppStore.updateConfig).toHaveBeenCalledWith({ stt_provider: 'mai-streaming' })
+      mockAppStore.config.stt_provider = 'mai-streaming'
+      rerender(<SttPane />)
+      await screen.findByDisplayValue('mai-streaming-key')
+      expect(screen.getByLabelText('settings.maiEndpoint')).toHaveValue(endpoint)
+      expect(screen.getByRole('button', { name: 'Test' })).toBeDisabled()
+      fireEvent.change(screen.getByLabelText('settings.azureDeploymentName'), {
+        target: { value: 'my-alias' },
+      })
+      expect(mockAppStore.updateConfig).toHaveBeenCalledWith({ stt_mai_deployment: 'my-alias' })
+      Object.assign(mockAppStore.config, { stt_mai_deployment: 'my-alias' })
+      rerender(<SttPane />)
+      fireEvent.click(screen.getByLabelText('settings.maiPreview'))
+      expect(mockAppStore.updateConfig).toHaveBeenCalledWith({ stt_mai_live_preview: false })
+      fireEvent.click(screen.getByRole('button', { name: 'Test' }))
+      expect(tauri.benchSttConnection).toHaveBeenCalledWith(
+        'mai-streaming-key',
+        'mai-streaming',
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        endpoint,
+        'my-alias',
+      )
+      fireEvent.change(select, { target: { value: 'azure-speech' } })
+      mockAppStore.config.stt_provider = 'azure-speech'
+      rerender(<SttPane />)
+      await screen.findByDisplayValue('azure-speech-key')
+      expect(mockAppStore.setSttTestStatus).not.toHaveBeenCalledWith('success')
+      expect(screen.queryByLabelText('settings.maiEndpoint')).toBeNull()
+      expect(screen.getByLabelText('settings.azureSpeechEndpoint')).toHaveValue(
+        mockAppStore.config.stt_azure_endpoint,
+      )
+    })
+
     it('offers Azure Speech and forwards its endpoint when testing', async () => {
       mockAppStore.config.stt_provider = 'azure-speech'
       mockAppStore.config.stt_api_key = 'azure-key'

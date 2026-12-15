@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore, type AppConfig } from '../../stores/appStore'
 import { CUSTOM_WHISPER_PROVIDER, ONBOARDING_STT_PROVIDERS } from '../../lib/constants'
+import { MaiFields } from '../Settings/MaiFields'
 import { testSttConnection } from '../../lib/tauri'
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react'
 
@@ -12,6 +13,7 @@ export function SttSetupStep() {
   const sttTestStatus = useAppStore((s) => s.sttTestStatus)
   const setSttTestStatus = useAppStore((s) => s.setSttTestStatus)
   const fallbackProvider = ONBOARDING_STT_PROVIDERS[0]?.value ?? 'deepgram'
+  const isMai = config.stt_provider === 'mai-streaming'
   const isAzureSpeech = config.stt_provider === 'azure-speech'
   const isCustomWhisper = config.stt_provider === CUSTOM_WHISPER_PROVIDER
   const selectedProvider = isCustomWhisper
@@ -45,7 +47,8 @@ export function SttSetupStep() {
             undefined,
             undefined,
             undefined,
-            isAzureSpeech ? config.stt_azure_endpoint : undefined,
+            isMai ? config.stt_mai_endpoint : isAzureSpeech ? config.stt_azure_endpoint : undefined,
+            isMai ? config.stt_mai_deployment : undefined,
           )
       setSttTestStatus(ok ? 'success' : 'error')
     } catch {
@@ -74,7 +77,10 @@ export function SttSetupStep() {
           <select
             value={selectedProvider}
             onChange={(e) => {
-              updateConfig({ stt_provider: e.target.value as AppConfig['stt_provider'] })
+              updateConfig({
+                stt_provider: e.target.value as AppConfig['stt_provider'],
+                stt_api_key: '',
+              })
               setSttTestStatus('idle')
             }}
             className="w-full px-3 py-2.5 bg-bg-secondary border border-border rounded-[10px] text-[13px] text-text-primary outline-none focus:border-border-focus transition-colors"
@@ -88,6 +94,7 @@ export function SttSetupStep() {
         </Field>
       )}
 
+      {isMai && <MaiFields onChange={() => setSttTestStatus('idle')} />}
       {isAzureSpeech && (
         <Field label={t('settings.azureSpeechEndpoint')}>
           <input
@@ -123,6 +130,7 @@ export function SttSetupStep() {
             onClick={handleTest}
             disabled={
               sttTestStatus === 'testing' ||
+              (isMai && (!config.stt_mai_endpoint?.trim() || !config.stt_mai_deployment?.trim())) ||
               (isAzureSpeech && !config.stt_azure_endpoint?.trim()) ||
               (isCustomWhisper
                 ? !config.stt_custom_base_url.trim() || !config.stt_custom_model.trim()

@@ -17,6 +17,7 @@ export type SttProvider =
   | 'deepgram'
   | 'assemblyai'
   | 'azure-speech'
+  | 'mai-streaming'
   | 'aliyun-qwen3-asr'
   | 'volcengine-doubao'
   | 'glm-asr'
@@ -206,6 +207,9 @@ export interface AppConfig {
   stt_volcengine_resource_id: string
   stt_aliyun_qwen_region: AliyunQwenRegion
   stt_azure_endpoint: string
+  stt_mai_endpoint: string
+  stt_mai_deployment: string
+  stt_mai_live_preview: boolean
   stt_language: string
   llm_provider: LlmProvider
   llm_api_key: string
@@ -744,6 +748,9 @@ const defaultConfig: AppConfig = {
   stt_volcengine_resource_id: 'volc.seedasr.sauc.duration',
   stt_aliyun_qwen_region: 'china-mainland',
   stt_azure_endpoint: '',
+  stt_mai_endpoint: '',
+  stt_mai_deployment: '',
+  stt_mai_live_preview: true,
   stt_language: 'multi',
   llm_provider: 'openrouter',
   llm_api_key: '',

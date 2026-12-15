@@ -8,6 +8,12 @@ The Tauri desktop pipeline owns recording, transcription finalization, optional 
 
 Microphone capture produces 16 kHz, mono, 16-bit PCM. The Azure provider buffers audio in memory while recording, then creates a WAV and submits a synchronous fast-transcription REST request on stop. It returns Azure's display-form transcript to the existing pipeline. Ask uses the same provider configuration and finalization timeout policy.
 
+## MAI Streaming
+
+Dictation and Ask share one settings-to-STT mapping. MAI uses its own credential namespace, Foundry endpoint and deployment alias, independent of Azure Speech and the LLM. The existing Rust WebSocket transport sends 20 ms PCM16 chunks after session configuration. Automatic language detection sends a null language. No native Speech SDK is required.
+
+The capsule previews a bounded tail of stable deltas plus the latest replaceable intermediate suffix. Neither is appended to final output. Stop commits once and waits for the complete transcript, not the commit acknowledgement. Dropping a cancelled session does not replay audio. The 10-minute default and one-hour upper limit follow the streaming registry.
+
 ## STT Failure Diagnostics
 
 Azure HTTP errors use a dedicated internal error variant carrying only bounded service code/message and an optional request ID. The adapter redacts the configured key and omits URL tokens before truncation; arbitrary response bodies are not forwarded. Recording duration, attempt count and elapsed upload time are appended at finalization. Existing auth classification and retry policy are unchanged.

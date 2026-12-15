@@ -1316,32 +1316,7 @@ impl PipelineHandle {
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(cloud_operation_id.clone());
 
-        let stt_config = SttConfig {
-            api_key: stt_api_key,
-            language: if config_data.stt_language == "multi" {
-                None
-            } else {
-                Some(config_data.stt_language.clone())
-            },
-            smart_format: true,
-            sample_rate: 16000,
-            resource_id: if config_data.stt_provider == stt::volcengine::VOLCENGINE_DOUBAO_PROVIDER
-            {
-                Some(config_data.stt_volcengine_resource_id.clone())
-            } else {
-                None
-            },
-            operation_id: Some(cloud_operation_id),
-            managed_audio: stt::capabilities::managed_audio_encoding_config(
-                &config_data,
-                chrono::Utc::now().timestamp(),
-            ),
-            provider_region: (config_data.stt_provider
-                == stt::aliyun_qwen3_asr::ALIYUN_QWEN3_ASR_PROVIDER)
-                .then(|| config_data.stt_aliyun_qwen_region.clone()),
-            provider_endpoint: (config_data.stt_provider == stt::azure_speech::PROVIDER)
-                .then(|| config_data.stt_azure_endpoint.clone()),
-        };
+        let stt_config = SttConfig::from_app(&config_data, stt_api_key, cloud_operation_id);
         let managed_cloud_session_token =
             (config_data.stt_provider == "cloud").then(|| stt_config.api_key.clone());
         if let Some(session_token) = managed_cloud_session_token.clone() {
@@ -1605,6 +1580,8 @@ impl PipelineHandle {
             .unwrap_or_else(|e| e.into_inner()) = None;
 
         // STT streaming task — provider is already connected
+        let emit_partials = config_data.stt_provider != stt::mai_streaming::PROVIDER
+            || config_data.stt_mai_live_preview;
         let app_handle = self.app_handle.clone();
         let accumulated = self.accumulated_text.clone();
         let stt_control = SttTaskControl {
@@ -1706,7 +1683,7 @@ impl PipelineHandle {
                     }
                     transcript = provider.recv_transcript() => {
                         match transcript {
-                            Ok(Some(TranscriptEvent::Partial { text })) => {
+                            Ok(Some(TranscriptEvent::Partial { text })) if emit_partials => {
                                 if should_finalize_stt_task(
                                     abort_flag_ref.as_ref(),
                                     active_session_id_ref.as_ref(),

@@ -682,37 +682,6 @@ fn should_use_cloud(config: &storage::AppConfig) -> bool {
     config.llm_provider == "cloud"
 }
 
-fn build_ask_stt_config(
-    config: &storage::AppConfig,
-    api_key: String,
-    operation_id: String,
-) -> SttConfig {
-    SttConfig {
-        api_key,
-        language: if config.stt_language == "multi" {
-            None
-        } else {
-            Some(config.stt_language.clone())
-        },
-        smart_format: true,
-        sample_rate: 16000,
-        resource_id: if config.stt_provider == stt::volcengine::VOLCENGINE_DOUBAO_PROVIDER {
-            Some(config.stt_volcengine_resource_id.clone())
-        } else {
-            None
-        },
-        operation_id: Some(operation_id),
-        managed_audio: stt::capabilities::managed_audio_encoding_config(
-            config,
-            chrono::Utc::now().timestamp(),
-        ),
-        provider_region: (config.stt_provider == stt::aliyun_qwen3_asr::ALIYUN_QWEN3_ASR_PROVIDER)
-            .then(|| config.stt_aliyun_qwen_region.clone()),
-        provider_endpoint: (config.stt_provider == stt::azure_speech::PROVIDER)
-            .then(|| config.stt_azure_endpoint.clone()),
-    }
-}
-
 fn ask_stt_api_key(
     config: &storage::AppConfig,
     token_store: &SessionTokenStore,
@@ -1100,7 +1069,7 @@ pub(crate) async fn start_reserved_ask_dictation(
             None
         };
         let operation_id = synthetic_operation_id();
-        let stt_config = build_ask_stt_config(&config, stt_api_key, operation_id.clone());
+        let stt_config = SttConfig::from_app(&config, stt_api_key, operation_id.clone());
         let managed_cloud_session_token =
             (config.stt_provider == "cloud").then(|| stt_config.api_key.clone());
         if let Some(session_token) = managed_cloud_session_token.clone() {
@@ -1922,7 +1891,7 @@ mod tests {
         assert_eq!(body["model"], "custom-gpt-deployment");
         assert_eq!(body["max_completion_tokens"], ASK_OUTPUT_TOKEN_LIMIT);
         assert!(body.get("temperature").is_none());
-        let stt = build_ask_stt_config(&config, "speech-key".into(), "operation".into());
+        let stt = SttConfig::from_app(&config, "speech-key".into(), "operation".into());
         assert_eq!(
             stt.provider_endpoint.as_deref(),
             Some("https://speech.cognitiveservices.azure.com")
@@ -2014,7 +1983,7 @@ mod tests {
             ..Default::default()
         };
 
-        let stt_config = build_ask_stt_config(
+        let stt_config = SttConfig::from_app(
             &config,
             "session-token".to_string(),
             "operation-1".to_string(),

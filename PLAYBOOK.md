@@ -18,6 +18,13 @@ The adapter uses `POST /speechtotext/transcriptions:transcribe?api-version=2025-
 
 HTTP 401/403: check that the key belongs to this resource and that the selected API is enabled for its tier/region. HTTP 404: check the resource endpoint and region support. HTTP 429: check resource quota or retry later. Do not paste keys into logs or source-controlled files.
 
+### MAI streaming
+
+1. Deploy [MAI-Transcribe-2-Streaming](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe-2-streaming-realtime) in a supported Microsoft Foundry resource. This preview model is separate from Azure Speech fast transcription.
+2. In Settings → Speech Recognition select **Microsoft MAI-Transcribe-2-Streaming (Preview)**. Enter `https://your-resource.services.ai.azure.com` (no project path or query), the deployment alias, and that resource's key. Choose Auto Detect or a language. **Test** checks WebSocket setup and session configuration without microphone audio. Its latency is not transcription latency. **Save** to apply.
+3. With authorization for live audio and service costs, dictate a short phrase. Check that the capsule updates during speech, stop and verify the result appears once. Disable live preview to keep the waveform instead. Check Ask, cancel, and switch back to Azure Speech and save. Restart to verify the selected provider and separate settings persist.
+4. If setup fails, verify the resource, deployment alias and key, then confirm outbound secure WebSockets are allowed. MAI does not automatically fall back to Speech. Local protocol tests use a loopback server, not Foundry.
+
 ### Diagnosing STT failures after stop
 
 The local diagnostic build keeps errors visible until dismissed or a new recording starts. For an Azure HTTP failure, use **Copy error** to capture the status, bounded service code/message, request ID when returned, recording duration, attempts and upload elapsed time. Copy failure leaves a retry action. Share this diagnostic text instead of settings files, credentials or recorded audio. Non-JSON gateway errors expose their status only; malformed transcription responses expose a local validation message. No diagnostic history is persisted by this change. Backend tracing currently writes to the console rather than a persistent app log, and ordinary history entries are not a record of failed STT uploads.

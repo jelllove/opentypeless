@@ -354,6 +354,7 @@ export async function testSttConnection(
   volcengineResourceId?: string,
   providerRegion?: string,
   azureEndpoint?: string,
+  maiDeployment?: string,
 ): Promise<boolean> {
   return invoke('test_stt_connection', {
     apiKey,
@@ -363,6 +364,7 @@ export async function testSttConnection(
     volcengineResourceId,
     providerRegion,
     azureEndpoint,
+    maiDeployment,
   })
 }
 
@@ -384,6 +386,7 @@ export async function benchSttConnection(
   volcengineResourceId?: string,
   providerRegion?: string,
   azureEndpoint?: string,
+  maiDeployment?: string,
 ): Promise<number> {
   return invoke('bench_stt_connection', {
     apiKey,
@@ -393,6 +396,7 @@ export async function benchSttConnection(
     volcengineResourceId,
     providerRegion,
     azureEndpoint,
+    maiDeployment,
   })
 }
 

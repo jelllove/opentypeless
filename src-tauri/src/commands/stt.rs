@@ -129,6 +129,25 @@ async fn check_aliyun_qwen3_connection(
     Ok(())
 }
 
+async fn check_mai_connection(
+    api_key: String,
+    endpoint: Option<String>,
+    deployment: Option<String>,
+) -> Result<u32, String> {
+    let mut provider = stt::mai_streaming::MaiStreamingProvider::default();
+    let config = stt::SttConfig {
+        api_key,
+        provider_endpoint: endpoint,
+        resource_id: deployment,
+        ..Default::default()
+    };
+    let start = std::time::Instant::now();
+    provider.connect(&config).await.map_err(|e| e.to_string())?;
+    let elapsed = start.elapsed().as_millis() as u32;
+    provider.disconnect().await.map_err(|e| e.to_string())?;
+    Ok(elapsed)
+}
+
 async fn check_azure_speech_connection(
     client: &reqwest::Client,
     api_key: &str,
@@ -327,7 +346,7 @@ fn build_stt_provider_diagnostics(
             provider,
             stt::apple_speech::apple_speech_availability(None),
         ),
-        stt::azure_speech::PROVIDER => {
+        stt::azure_speech::PROVIDER | stt::mai_streaming::PROVIDER => {
             build_remote_stt_diagnostics(provider, api_key, provider_region)
         }
         stt::config::CUSTOM_WHISPER_PROVIDER => {
@@ -437,6 +456,7 @@ pub async fn test_stt_connection(
     volcengine_resource_id: Option<String>,
     provider_region: Option<String>,
     azure_endpoint: Option<String>,
+    mai_deployment: Option<String>,
     token_store: tauri::State<'_, SessionTokenStore>,
     client: tauri::State<'_, reqwest::Client>,
 ) -> Result<bool, String> {
@@ -497,6 +517,10 @@ pub async fn test_stt_connection(
                 .await
                 .map_err(|e| e.to_string())?;
             Ok(resp.status().is_success())
+        }
+        stt::mai_streaming::PROVIDER => {
+            check_mai_connection(api_key, azure_endpoint, mai_deployment).await?;
+            Ok(true)
         }
         stt::azure_speech::PROVIDER => {
             check_azure_speech_connection(&client, &api_key, azure_endpoint).await?;
@@ -758,6 +782,7 @@ pub async fn bench_stt_connection(
     volcengine_resource_id: Option<String>,
     provider_region: Option<String>,
     azure_endpoint: Option<String>,
+    mai_deployment: Option<String>,
     token_store: tauri::State<'_, SessionTokenStore>,
     client: tauri::State<'_, reqwest::Client>,
 ) -> Result<u32, String> {
@@ -832,6 +857,9 @@ pub async fn bench_stt_connection(
                 return Err(format!("HTTP {}", resp.status()));
             }
             Ok(elapsed)
+        }
+        stt::mai_streaming::PROVIDER => {
+            check_mai_connection(api_key, azure_endpoint, mai_deployment).await
         }
         stt::azure_speech::PROVIDER => {
             check_azure_speech_connection(&client, &api_key, azure_endpoint).await
